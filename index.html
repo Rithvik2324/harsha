@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>For You</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+/* ========= RESET ========= */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #f5f5f7;
+  background: radial-gradient(circle at top, #1b1f3b, #07080f 70%);
+  overflow-x: hidden;
+}
+
+/* ========= AURORA LAYERS ========= */
+.aurora {
+  position: fixed;
+  inset: -50%;
+  background:
+    radial-gradient(circle at 20% 30%, rgba(120,90,255,0.25), transparent 40%),
+    radial-gradient(circle at 80% 20%, rgba(0,200,255,0.18), transparent 40%),
+    radial-gradient(circle at 50% 80%, rgba(255,100,180,0.18), transparent 45%);
+  animation: auroraMove 25s infinite linear;
+  z-index: 0;
+}
+
+@keyframes auroraMove {
+  0% { transform: translate(0,0); }
+  50% { transform: translate(-5%, -3%); }
+  100% { transform: translate(0,0); }
+}
+
+/* ========= FLOATING SYMBOLS ========= */
+.symbol {
+  position: fixed;
+  font-size: 22px;
+  opacity: 0.35;
+  animation: drift 14s linear infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+
+@keyframes drift {
+  from { transform: translateY(110vh); }
+  to { transform: translateY(-20vh); }
+}
+
+/* ========= SCREENS ========= */
+.screen {
+  min-height: 100vh;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  position: relative;
+  z-index: 2;
+  padding: 20px;
+}
+
+.screen.active {
+  display: flex;
+}
+
+/* ========= GLASS CARD ========= */
+.card {
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(30px);
+  padding: 50px;
+  border-radius: 28px;
+  max-width: 420px;
+  width: 100%;
+  box-shadow: 0 40px 120px rgba(0,0,0,0.6);
+  animation: cardIn 0.9s ease;
+}
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(30px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.card h1 {
+  font-size: 30px;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+
+.card p {
+  opacity: 0.85;
+  line-height: 1.6;
+  margin-bottom: 28px;
+}
+
+.card input {
+  width: 100%;
+  padding: 14px;
+  border-radius: 999px;
+  border: none;
+  outline: none;
+  background: rgba(255,255,255,0.9);
+  color: #111;
+  text-align: center;
+  margin-bottom: 26px;
+}
+
+.card button {
+  padding: 14px 36px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(135deg, #7b7cff, #c77dff);
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.card button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(150,120,255,0.5);
+}
+
+/* ========= MAIN ========= */
+.main {
+  display: none;
+  position: relative;
+  z-index: 2;
+}
+
+.main.active {
+  display: block;
+}
+
+/* ========= SECTIONS ========= */
+.section {
+  min-height: 100vh;
+  padding: 140px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+
+  opacity: 0;
+  transform: translateY(40px);
+  transition: all 1s ease;
+}
+
+.section.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ========= HERO ========= */
+.hero h1 {
+  font-size: clamp(42px, 6vw, 64px);
+  font-weight: 700;
+  letter-spacing: -1px;
+  margin-bottom: 18px;
+}
+
+.hero p {
+  max-width: 620px;
+  font-size: 19px;
+  opacity: 0.85;
+  line-height: 1.7;
+}
+
+/* ========= LETTER ========= */
+.letter {
+  background: rgba(255,255,255,0.07);
+  backdrop-filter: blur(26px);
+  padding: 48px;
+  border-radius: 26px;
+  max-width: 760px;
+  line-height: 1.9;
+  font-size: 18px;
+  box-shadow: 0 30px 90px rgba(0,0,0,0.5);
+}
+
+/* ========= GALLERY ========= */
+.gallery {
+  display: flex;
+  gap: 32px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.gallery img {
+  width: 230px;
+  height: 230px;
+  object-fit: cover;
+  border-radius: 26px;
+  transition: transform 0.7s ease, box-shadow 0.7s ease;
+}
+
+.gallery img:hover {
+  transform: translateY(-12px) scale(1.08);
+  box-shadow: 0 40px 90px rgba(0,0,0,0.7);
+}
+
+/* ========= CONFETTI ========= */
+.confetti {
+  position: fixed;
+  width: 8px;
+  height: 8px;
+  animation: confettiFall 4s linear forwards;
+  z-index: 3;
+}
+
+@keyframes confettiFall {
+  from { transform: translateY(-10vh) rotate(0); }
+  to { transform: translateY(120vh) rotate(720deg); }
+}
+</style>
+</head>
+
+<body>
+
+<div class="aurora"></div>
+
+<!-- STAGE 1 -->
+<div class="screen active" id="stage1">
+  <div class="card">
+    <h1>Hello</h1>
+    <p>This space is quietly waiting for you.</p>
+    <input id="nameInput" placeholder="Enter your name">
+    <button onclick="goStage2()">Continue</button>
+  </div>
+</div>
+
+<!-- STAGE 2 -->
+<div class="screen" id="stage2">
+  <div class="card">
+    <h1>Hey Amulya</h1>
+    <p>
+      There’s something I wanted to say — calmly,
+      honestly, and without rushing.
+    </p>
+    <button onclick="goMain()">Go on</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main" id="main">
+
+  <section class="section hero">
+    <h1>Amulya, this is for you</h1>
+    <p>Some connections don’t need explanation. They just feel right.</p>
+  </section>
+
+  <section class="section">
+    <div class="letter">
+      Dear Amulya,<br><br>
+      Our friendship has always felt easy and genuine.
+      The comfort, the trust, and the conversations that flow without effort
+      mean more to me than I’ve ever said aloud.<br><br>
+
+      Somewhere along the way, my feelings grew naturally —
+      not from expectation, but from appreciation.
+      This is not pressure, and it’s not a request.
+      It’s simply honesty, written with care and respect.<br><br>
+
+      No matter what, I value you deeply.
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="gallery">
+      <img src="images/img1.jpeg">
+      <img src="images/img2.jpeg">
+      <img src="images/img3.jpeg">
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* NAME CHECK */
+function goStage2() {
+  const name = document.getElementById("nameInput").value.trim().toLowerCase();
+  if (name !== "amulya") {
+    alert("This is meant only for Amulya.");
+    return;
+  }
+  stage1.classList.remove("active");
+  stage2.classList.add("active");
+}
+
+/* ENTER MAIN */
+function goMain() {
+  stage2.style.display = "none";
+  main.classList.add("active");
+  launchConfetti();
+  observeSections();
+}
+
+/* SCROLL ANIMATIONS */
+function observeSections() {
+  const sections = document.querySelectorAll(".section");
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) e.target.classList.add("show");
+    });
+  }, { threshold: 0.2 });
+  sections.forEach(s => obs.observe(s));
+}
+
+/* FLOATING SYMBOLS */
+const symbols = ["✦","✧","✺","✶","✹"];
+setInterval(() => {
+  const s = document.createElement("div");
+  s.className = "symbol";
+  s.innerText = symbols[Math.floor(Math.random()*symbols.length)];
+  s.style.left = Math.random()*100 + "vw";
+  s.style.animationDuration = (10 + Math.random()*8) + "s";
+  document.body.appendChild(s);
+  setTimeout(() => s.remove(), 20000);
+}, 900);
+
+/* CONFETTI */
+function launchConfetti() {
+  for (let i = 0; i < 140; i++) {
+    const c = document.createElement("div");
+    c.className = "confetti";
+    c.style.left = Math.random()*100 + "vw";
+    c.style.background = `hsl(${Math.random()*360},70%,60%)`;
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 5000);
+  }
+}
+</script>
+
+</body>
+</html>
